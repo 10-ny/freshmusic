@@ -4,8 +4,10 @@ import { eq } from 'drizzle-orm';
 import { getArtistLatestRelease } from '#lib/server/spotify';
 import type { PageServerLoad } from './$types';
 
-export const load: PageServerLoad = async ({ locals }) => {
+export const load: PageServerLoad = async ({ locals, setHeaders }) => {
 	if (!locals.userId) return { albums: [] };
+
+	setHeaders({ 'cache-control': 'private, max-age=300' });
 
 	const rows = await getDb()
 		.select({ artistName: follows.artistName, spotifyId: follows.spotifyId })

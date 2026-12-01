@@ -20,7 +20,7 @@
   $effect(() => {
     fetch('/api/users/me/artists')
       .then((r) => r.json())
-      .then((data) => { followed = data.artists ?? []; })
+      .then((data) => { followed = (data.artists ?? []).map((a: { name: string } | string) => typeof a === 'string' ? a : a.name); })
       .catch(() => {})
       .finally(() => { loading = false; });
   });

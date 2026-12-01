@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { PageProps } from './$types';
+  import { goto } from '$app/navigation';
   import Badge from '#lib/components/Badge.svelte';
-  import Button from '#lib/components/Button.svelte';
 
   function formatDate(iso: string): string {
     const [year, month, day] = iso.split('-').map(Number);
@@ -16,8 +16,22 @@
   let selected = $state(0);
   const n = $derived(albums.length);
 
+  $effect(() => {
+    const saved = sessionStorage.getItem('releases-selected');
+    if (saved !== null) {
+      const idx = Number(saved);
+      if (!isNaN(idx) && idx < albums.length) selected = idx;
+      sessionStorage.removeItem('releases-selected');
+    }
+  });
+
   function go(k: number) {
-    selected = ((k % n) + n) % n;
+    if (k === selected) {
+      sessionStorage.setItem('releases-selected', String(k));
+      goto(`/album/${albums[k].id}`);
+    } else {
+      selected = ((k % n) + n) % n;
+    }
   }
 
   function pad(k: number) {
@@ -58,17 +72,26 @@
   }
 
   let dragStart = $state<number | null>(null);
+  let dragStartIndex = $state<number | null>(null);
 
   function onPointerDown(e: PointerEvent) {
     dragStart = e.clientX;
+    const card = (e.target as HTMLElement).closest('[data-card-index]');
+    dragStartIndex = card ? Number(card.getAttribute('data-card-index')) : null;
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
   }
 
   function onPointerUp(e: PointerEvent) {
     if (dragStart === null) return;
     const dx = e.clientX - dragStart;
+    const idx = dragStartIndex;
     dragStart = null;
-    if (Math.abs(dx) > 40) go(selected + (dx < 0 ? 1 : -1));
+    dragStartIndex = null;
+    if (Math.abs(dx) > 40) {
+      go(selected + (dx < 0 ? 1 : -1));
+    } else if (idx !== null) {
+      go(idx);
+    }
   }
 </script>
 
@@ -117,8 +140,8 @@
       {@const s = slides[k]}
       <button
         type="button"
-        onclick={() => go(k)}
-        aria-label="{album.artist} — {album.title}{s.isSelected ? ' (selected)' : ''}"
+        data-card-index={k}
+        aria-label="{album.artist} — {album.title}{s.isSelected ? ', press to view album' : ''}"
         class="absolute overflow-hidden border border-hairline bg-surface-1 p-0 motion-safe:transition-[transform,opacity,filter] motion-safe:duration-[600ms] motion-safe:[transition-timing-function:cubic-bezier(0.22,1,0.36,1)]"
         style="
           left:50%; top:50%;
@@ -130,7 +153,7 @@
           opacity:{s.op};
           z-index:{s.z};
           filter: grayscale({s.gray});
-          cursor: {s.isSelected ? 'default' : 'pointer'};
+          cursor: pointer;
         "
       >
         {#if album.coverUrl}
@@ -181,14 +204,6 @@
           <span class="t-eyebrow text-ink-subtle" style="font-size:11px">Released</span>
           <span class="t-mono text-ink" style="font-size:15px">{formatDate(current.releaseDate)}</span>
         </div>
-      </div>
-      <div class="mt-6">
-        <Button href="/album/{current.id}" variant="primary" size="md">
-          View album
-          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M6 3l5 5-5 5" />
-          </svg>
-        </Button>
       </div>
     </div>
 

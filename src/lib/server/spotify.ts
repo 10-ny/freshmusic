@@ -6,7 +6,7 @@ const TOKEN_URL = 'https://accounts.spotify.com/api/token';
 // ── Types ──────────────────────────────────────────────────────────────────
 
 export type SpotifyArtist = {
-	id: string;
+	spotifyId: string;
 	name: string;
 	imageUrl: string | null;
 };
@@ -94,7 +94,7 @@ export async function searchArtists(query: string): Promise<SpotifyArtist[]> {
 		artists: { items: { id: string; name: string; images: { url: string; width: number }[] }[] };
 	};
 	return data.artists.items.map((a) => ({
-		id: a.id,
+		spotifyId: a.id,
 		name: a.name,
 		imageUrl: pickImage(a.images),
 	}));

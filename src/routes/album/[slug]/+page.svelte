@@ -31,11 +31,20 @@
 </svelte:head>
 
 <main class="mx-auto w-full max-w-[1280px] px-8 py-16 pb-24 box-border">
+  <a
+    href="/releases"
+    class="mb-10 inline-flex items-center gap-2 text-[14px] font-medium text-ink-subtle transition-colors hover:text-ink"
+  >
+    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M10 3L5 8l5 5" />
+    </svg>
+    New releases
+  </a>
   <div class="flex flex-wrap items-start gap-16">
 
     <!-- Left column -->
     <div class="flex min-w-0 flex-col gap-8" style="flex: 1 1 480px">
-      <figure class="m-0">
+      <figure class="m-0 max-w-[300px]">
         <div class="relative aspect-square overflow-hidden border border-hairline bg-surface-1" style="border-radius: var(--radius-xl)">
           {#if album.coverUrl}
             <img
@@ -56,10 +65,6 @@
             </div>
           {/if}
         </div>
-        <figcaption class="t-mono mt-3 flex justify-between text-ink-subtle" style="font-size:11px">
-          <span>{album.artist}</span>
-          <span>Cover</span>
-        </figcaption>
       </figure>
 
       <section>
@@ -87,19 +92,16 @@
           </div>
         </div>
 
-        <dl class="mt-6 flex flex-wrap gap-4" style="gap: 16px 40px">
-          <div>
-            <dt class="t-caption text-ink-subtle">Tracks</dt>
-            <dd class="mt-1 text-[14px] text-ink-muted">{album.totalTracks}</dd>
-          </div>
-        </dl>
       </section>
     </div>
 
     <!-- Right column: tracklist -->
     <div class="min-w-0" style="flex: 1 1 380px">
       <section aria-labelledby="tracklist-heading">
-        <h2 id="tracklist-heading" class="t-eyebrow m-0 mb-3 text-ink-subtle">Tracklist</h2>
+        <h2 id="tracklist-heading" class="t-eyebrow m-0 mb-3 flex items-center justify-between text-ink-subtle">
+          Tracklist
+          <span class="t-mono text-ink-muted" style="font-size:11px">{album.totalTracks} tracks</span>
+        </h2>
         <ol class="m-0 list-none border-t border-hairline p-0">
           {#each tracks as track}
             <li class="flex items-center gap-4 border-b border-hairline py-2.5 text-[14px]">
